@@ -1,0 +1,7 @@
+hostPort: 127.0.0.1:9010
+includeObjectNames:
+  - java.lang:type=Memory
+rules:
+  - pattern: '(?i)java.lang<type=Memory><HeapMemoryUsage>used'
+    name: jvm_heap_used_bytes
+    type: GAUGE

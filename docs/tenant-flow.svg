@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="455" viewBox="0 0 1000 455" role="img" aria-labelledby="title desc">
+<title id="title">Grafana multi-tenancy data flow</title>
+<desc id="desc">Node Exporter and JMX Exporter feed separate collector pipelines. The pipelines write and the Grafana organizations query through the gateway, which authenticates credentials and sets the tenant header for Mimir.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#475569"/></marker></defs>
+<rect width="1000" height="455" rx="16" fill="#f8fafc"/>
+<g font-family="system-ui,sans-serif" fill="#0f172a">
+<text x="32" y="42" font-size="25" font-weight="700">Grafana multi-tenancy data flow</text>
+<g font-size="16" font-weight="650" text-anchor="middle">
+<text x="116" y="87">Metrics sources</text><text x="358" y="87">Collector pipelines</text>
+<text x="606" y="157">Tenant gateway</text><text x="880" y="157">Mimir</text>
+</g>
+<g stroke-width="1.5">
+<g fill="#dbeafe" stroke="#60a5fa"><rect x="30" y="105" width="172" height="52" rx="8"/><rect x="272" y="105" width="172" height="52" rx="8"/><rect x="272" y="299" width="172" height="52" rx="8"/><rect x="790" y="184" width="180" height="44" rx="8"/></g>
+<g fill="#fef3c7" stroke="#d97706"><rect x="30" y="182" width="172" height="52" rx="8"/><rect x="272" y="182" width="172" height="52" rx="8"/><rect x="272" y="373" width="172" height="52" rx="8"/><rect x="790" y="248" width="180" height="44" rx="8"/></g>
+<rect x="518" y="174" width="176" height="130" rx="8" fill="#e2e8f0" stroke="#64748b"/>
+</g>
+<g font-size="15" text-anchor="middle">
+<text x="116" y="136">Node Exporter</text><text x="116" y="213">JMX Exporter</text>
+<text x="358" y="136">Alpha pipeline</text><text x="358" y="213">Bravo pipeline</text>
+<text x="358" y="331">Grafana · Pilot Alpha</text><text x="358" y="405">Grafana · Pilot Bravo</text>
+<text x="606" y="222">Authenticate role</text><text x="606" y="246">Set tenant header</text>
+<text x="880" y="212">Alpha tenant</text><text x="880" y="276">Bravo tenant</text>
+</g>
+<g fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)">
+<path d="M202 131H272"/><path d="M202 208H272"/><path d="M444 131H492V193H518"/><path d="M444 208H518"/><path d="M444 325H476V244H518"/><path d="M444 399H496V273H518"/><path d="M694 206H790"/><path d="M694 270H790"/>
+</g>
+<g font-size="13" fill="#334155" text-anchor="middle">
+<text x="237" y="119">Scrape</text><text x="237" y="196">Scrape</text>
+<text x="554" y="111">OTLP writes</text><text x="575" y="362">PromQL queries</text>
+<text x="743" y="193">alpha</text><text x="743" y="257">bravo</text>
+<text x="742" y="323">X-Scope-OrgID</text>
+</g>
+</g></svg>

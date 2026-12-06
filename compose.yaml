@@ -1,0 +1,87 @@
+services:
+  grafana:
+    image: grafana/grafana:12.3.6
+    ports:
+      - "${GRAFANA_BIND:-127.0.0.1}:${GRAFANA_PORT:-3000}:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/pilot/grafana-admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_USERS_ALLOW_ORG_CREATE: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - grafana:/var/lib/grafana
+      - type: bind
+        source: ./.pilot/grafana-admin
+        target: /run/pilot/grafana-admin
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./.pilot/provisioning
+        target: /etc/grafana/provisioning
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [ui, query]
+  node-exporter:
+    image: quay.io/prometheus/node-exporter:v1.12.1
+    pid: host
+    command:
+      - --path.rootfs=/host
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+    volumes:
+      - /:/host:ro
+    networks: [scrape]
+  jvm-exporter:
+    build:
+      context: ./config
+      dockerfile: JvmExporter.Dockerfile
+    networks: [scrape-bravo]
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.128.0
+    command: ["--config=/etc/otelcol/collector.yaml", "--config=/run/pilot/collector-auth.yaml"]
+    volumes:
+      - ./config/collector.yaml:/etc/otelcol/collector.yaml:ro
+      - type: bind
+        source: ./.pilot/collector-auth.yaml
+        target: /run/pilot/collector-auth.yaml
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [scrape, scrape-bravo, collection]
+  mimir:
+    build:
+      context: ./config
+      dockerfile: Mimir.Dockerfile
+    volumes:
+      - mimir:/data
+      - ./config/mimir.yaml:/etc/mimir.yaml:ro
+    networks: [storage]
+  gateway:
+    image: python:3.13-alpine
+    command: ["python", "/app/gateway.py"]
+    volumes:
+      - ./scripts/gateway.py:/app/gateway.py:ro
+      - type: bind
+        source: ./.pilot/gateway.json
+        target: /run/pilot/gateway.json
+        read_only: true
+        bind:
+          create_host_path: false
+    networks: [query, collection, storage]
+networks:
+  ui:
+  query:
+    internal: true
+  scrape:
+    internal: true
+  scrape-bravo:
+    internal: true
+  collection:
+    internal: true
+  storage:
+    internal: true
+volumes:
+  grafana:
+  mimir:

@@ -1,0 +1,51 @@
+receivers:
+  prometheus/alpha:
+    config:
+      scrape_configs:
+        - job_name: node-exporter-alpha
+          scrape_interval: 15s
+          static_configs:
+            - targets: [node-exporter:9100]
+
+  prometheus/bravo:
+    config:
+      scrape_configs:
+        - job_name: jvm-exporter-bravo
+          scrape_interval: 15s
+          static_configs:
+            - targets: [jvm-exporter:9404]
+
+processors:
+  batch: {}
+
+extensions:
+  basicauth/alpha:
+    client_auth:
+      username: alpha-write
+
+  basicauth/bravo:
+    client_auth:
+      username: bravo-write
+
+exporters:
+  otlphttp/alpha:
+    endpoint: http://gateway:8080/otlp
+    auth:
+      authenticator: basicauth/alpha
+
+  otlphttp/bravo:
+    endpoint: http://gateway:8080/otlp
+    auth:
+      authenticator: basicauth/bravo
+
+service:
+  extensions: [basicauth/alpha, basicauth/bravo]
+  pipelines:
+    metrics/alpha:
+      receivers: [prometheus/alpha]
+      processors: [batch]
+      exporters: [otlphttp/alpha]
+    metrics/bravo:
+      receivers: [prometheus/bravo]
+      processors: [batch]
+      exporters: [otlphttp/bravo]
